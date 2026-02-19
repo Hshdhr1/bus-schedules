@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Расписание Козельск - Сосенский</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Using package.standard is the most stable fix for "Failed to bundle full" error -->
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU&load=package.standard" type="text/javascript"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+      :root {
+        /* MD3 Light Theme Default */
+        --color-primary: #6750A4;
+        --color-on-primary: #FFFFFF;
+        --color-primary-container: #EADDFF;
+        --color-on-primary-container: #21005D;
+
+        --color-secondary: #625B71;
+        --color-on-secondary: #FFFFFF;
+        --color-secondary-container: #E8DEF8;
+        --color-on-secondary-container: #1D192B;
+
+        --color-tertiary: #7D5260;
+        --color-on-tertiary: #FFFFFF;
+        --color-tertiary-container: #FFD8E4;
+        --color-on-tertiary-container: #31111D;
+
+        --color-surface: #FEF7FF;
+        --color-on-surface: #1D1B20;
+        --color-surface-variant: #E7E0EC;
+        --color-on-surface-variant: #49454F;
+        
+        --color-outline: #79747E;
+      }
+
+      .dark {
+        /* MD3 Dark Theme */
+        --color-primary: #D0BCFF;
+        --color-on-primary: #381E72;
+        --color-primary-container: #4F378B;
+        --color-on-primary-container: #EADDFF;
+
+        --color-secondary: #CCC2DC;
+        --color-on-secondary: #332D41;
+        --color-secondary-container: #4A4458;
+        --color-on-secondary-container: #E8DEF8;
+
+        --color-tertiary: #EFB8C8;
+        --color-on-tertiary: #492532;
+        --color-tertiary-container: #633B48;
+        --color-on-tertiary-container: #FFD8E4;
+
+        --color-surface: #141218;
+        --color-on-surface: #E6E1E5;
+        --color-surface-variant: #49454F;
+        --color-on-surface-variant: #CAC4D0;
+
+        --color-outline: #938F99;
+      }
+
+      /* iOS Liquid Glass Theme Overrides */
+      .ios {
+        --color-surface: rgba(255, 255, 255, 0.7);
+        --color-surface-variant: rgba(231, 224, 236, 0.5);
+        --color-secondary-container: rgba(232, 222, 248, 0.6);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif !important;
+      }
+
+      .ios.dark {
+        --color-surface: rgba(20, 18, 24, 0.6);
+        --color-surface-variant: rgba(73, 69, 79, 0.5);
+        --color-secondary-container: rgba(74, 68, 88, 0.6);
+      }
+
+      .ios body {
+        background-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      }
+      .ios.dark body {
+        background-image: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+      }
+
+      .ios .bg-surface,
+      .ios .bg-surfaceVariant,
+      .ios .bg-secondaryContainer,
+      .ios .bg-primaryContainer,
+      .ios .bg-surfaceContainerLow {
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+      }
+
+      .ios .shadow-sm, .ios .shadow-md, .ios .shadow-lg {
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+      }
+      
+      .ios .rounded-\[24px\], .ios .rounded-xl, .ios .rounded-lg, .ios .rounded-\[16px\] {
+        border-radius: 18px !important; /* iOS consistent curvature */
+      }
+
+
+      body {
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+
+      /* Bus Driving Animation */
+      @keyframes driving {
+        0% { transform: translateY(0) rotate(0deg); }
+        25% { transform: translateY(-1px) rotate(-1deg); }
+        50% { transform: translateY(0.5px) rotate(0deg); }
+        75% { transform: translateY(-0.5px) rotate(1deg); }
+        100% { transform: translateY(0) rotate(0deg); }
+      }
+      
+      .animate-driving {
+        animation: driving 0.8s infinite ease-in-out;
+      }
+
+      /* MD3 Circular Progress Animation */
+      @keyframes md3-spin {
+        100% { transform: rotate(360deg); }
+      }
+      @keyframes md3-dash {
+        0% { stroke-dasharray: 1, 200; stroke-dashoffset: 0; }
+        50% { stroke-dasharray: 89, 200; stroke-dashoffset: -35px; }
+        100% { stroke-dasharray: 89, 200; stroke-dashoffset: -124px; }
+      }
+
+      .md3-circular-progress {
+        animation: md3-spin 1.4s linear infinite;
+        transform-origin: center;
+      }
+      
+      .md3-circular-track {
+        stroke-dasharray: 80, 200;
+        stroke-dashoffset: 0;
+        animation: md3-dash 1.4s ease-in-out infinite;
+        stroke-linecap: round;
+      }
+
+      /* Easter Egg Animations */
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+      }
+      .animate-shake {
+        animation: shake 0.3s ease-in-out;
+      }
+
+      @keyframes toast-in {
+        from { transform: translateY(100%) scale(0.9); opacity: 0; }
+        to { transform: translateY(0) scale(1); opacity: 1; }
+      }
+      .animate-toast-in {
+        animation: toast-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      }
+    </style>
+
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Roboto', 'sans-serif'],
+            },
+            colors: {
+              primary: 'var(--color-primary)',
+              onPrimary: 'var(--color-on-primary)',
+              primaryContainer: 'var(--color-primary-container)',
+              onPrimaryContainer: 'var(--color-on-primary-container)',
+              
+              secondary: 'var(--color-secondary)',
+              onSecondary: 'var(--color-on-secondary)',
+              secondaryContainer: 'var(--color-secondary-container)',
+              onSecondaryContainer: 'var(--color-on-secondary-container)',
+              
+              tertiary: 'var(--color-tertiary)',
+              onTertiary: 'var(--color-on-tertiary)',
+              tertiaryContainer: 'var(--color-tertiary-container)',
+              onTertiaryContainer: 'var(--color-on-tertiary-container)',
+              
+              surface: 'var(--color-surface)',
+              onSurface: 'var(--color-on-surface)',
+              surfaceVariant: 'var(--color-surface-variant)',
+              onSurfaceVariant: 'var(--color-on-surface-variant)',
+              outline: 'var(--color-outline)',
+            },
+            borderRadius: {
+              'md3': '12px',
+              'pill': '9999px',
+            }
+          }
+        }
+      }
+    </script>
+    <script type="importmap">
+    {
+      "imports": {
+        "react/": "https://esm.sh/react@^19.2.4/",
+        "react": "https://esm.sh/react@^19.2.4",
+        "@google/genai": "https://esm.sh/@google/genai@^1.39.0",
+        "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
+        "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
+      }
+    }
+    </script>
+  </head>
+  <body class="bg-surface text-onSurface">
+    <div id="root"></div>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').then(registration => {
+            console.log('SW registered: ', registration);
+          }).catch(registrationError => {
+            console.log('SW registration failed: ', registrationError);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

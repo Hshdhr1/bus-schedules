@@ -1,0 +1,7 @@
+{
+  "name": "Marshrutka Kozelsk",
+  "description": "Расписание маршруток Козельск - Сосенский.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
